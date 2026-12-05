@@ -1,0 +1,32 @@
+name: xtesting-ci-docker-trivy
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: jenkins-lts-slim
+            image: opnfv/xtesting-jenkins:lts-slim
+          - name: jenkins-lts-alpine
+            image: opnfv/xtesting-jenkins:lts-alpine
+          - name: s3www-v0.5.3
+            image: opnfv/xtesting-s3www:v0.5.3
+          - name: xtesting-jenkins-agent-3283-trixie
+            image: opnfv/xtesting-jenkins-agent:3283-trixie
+          - name: xtesting-jenkins-agent-3283-jammy
+            image: opnfv/xtesting-jenkins-agent:3283-jammy
+          - name: xtesting-jenkins-agent-auto-3283-trixie
+            image: opnfv/xtesting-jenkins-agent-auto:3283-trixie
+    name: xtesting-ci-docker-trivy-${{ matrix.name }}
+    steps:
+      - name: Scan image
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b .
+          ./trivy image ${{ matrix.image }}
