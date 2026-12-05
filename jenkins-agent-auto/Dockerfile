@@ -1,4 +1,4 @@
-FROM opnfv/xtesting-jenkins-agent:3283-bullseye
+FROM opnfv/xtesting-jenkins-agent:3283-trixie
 
 COPY auto.sh /usr/local/bin/auto.sh
 RUN apt-get update && apt-get dist-upgrade -y && apt-get install curl -y && \
